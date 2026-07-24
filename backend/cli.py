@@ -13,6 +13,7 @@ import argparse
 from pathlib import Path
 
 import core
+import pipeline
 from models import MODEL_PRESETS
 from prompts import PROMPT_TEMPLATES
 
@@ -33,9 +34,32 @@ def main():
     ap.add_argument("--max-pixels", default=None,
                      help="Optional cap on frame resolution, e.g. 224x224 (lowers memory use).")
     ap.add_argument("--save", help="Optional path to save the description as a text file.")
+    ap.add_argument("--full", action="store_true",
+                     help="Full 3-stream pipeline: video + audio STT + subtitle OCR, fused into one summary.")
+    ap.add_argument("--stt-model", default="small", help="Whisper size for --full (tiny/base/small/medium/large-v3).")
+    ap.add_argument("--fuse-model", default="gemma4:12b", help="Local Ollama model used to fuse the streams in --full.")
+    ap.add_argument("--words", type=int, default=120, help="Target word count for the fused summary (--full).")
+    ap.add_argument("--language", default="English", help="Language of the fused summary (--full).")
     args = ap.parse_args()
 
     prompt = args.prompt or PROMPT_TEMPLATES[args.template or "summary"]
+
+    if args.full:
+        print(f"-> FULL pipeline (video + STT + OCR + fusion) on {args.video}\n", flush=True)
+        r = pipeline.describe_full(
+            args.model, args.video, prompt, fps=args.fps, max_tokens=args.max_tokens,
+            stt_model=args.stt_model, fuse_model=args.fuse_model,
+            target_words=args.words, language=args.language,
+        )
+        print("=== VISUAL (video model) ===\n" + (r["video_description"] or "(none)") + "\n")
+        print("=== SPOKEN DIALOGUE (STT) ===\n" + (r["transcript"].get("text") or "(none)") + "\n")
+        print("=== ON-SCREEN SUBTITLES (OCR) ===\n" + (r["subtitles"].get("text") or "(none)") + "\n")
+        print("=== FUSED SUMMARY ===\n" + (r["fused_summary"] or "(none)") + "\n")
+        print("meta:", r["meta"])
+        if args.save:
+            Path(args.save).write_text(r["fused_summary"] or "")
+            print(f"\nSaved fused summary to {args.save}")
+        return
 
     print(f"-> Model : {MODEL_PRESETS[args.model]['repo']}")
     print(f"-> Video : {args.video}")

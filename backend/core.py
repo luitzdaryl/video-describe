@@ -71,6 +71,26 @@ def run(model_key: str, video_path: str, prompt: str, fps: float = 1.0,
     }
 
 
+def clean_generation(stdout: str) -> str:
+    """Extract just the model's generated description from mlx_vlm.generate stdout.
+
+    mlx_vlm prints the echoed prompt and stats between '==========' delimiters, and sometimes
+    leaks chat-template tokens / a stray 'addCriterion' at the start of the assistant turn.
+    This returns only the human-readable description.
+    """
+    if not stdout:
+        return ""
+    parts = stdout.split("==========")
+    body = parts[1] if len(parts) >= 3 else (parts[-1] if parts else stdout)
+    low = body.lower()
+    if "assistant" in low:  # drop the echoed prompt; keep what's after the assistant marker
+        body = body[low.rindex("assistant") + len("assistant"):]
+    for junk in ("<|im_start|>", "<|im_end|>", "<|vision_start|>", "<|vision_end|>",
+                 "<|video_pad|>", "addCriterion"):
+        body = body.replace(junk, "")
+    return body.strip()
+
+
 def extract_thumbnails(video_path: str, fps: float, out_dir: Path,
                         max_frames: int = 12) -> List[str]:
     """

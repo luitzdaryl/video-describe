@@ -3,3 +3,8 @@ fastapi>=0.110
 uvicorn[standard]>=0.29
 python-multipart>=0.0.9
 opencv-python-headless>=4.9
+# Full three-stream pipeline (audio STT + subtitle OCR + fusion):
+faster-whisper>=1.0        # spoken-dialogue transcription (the video model has no audio input)
+rapidocr-onnxruntime>=1.3  # burned-in caption OCR (PP-OCR models in ONNX, good CJK)
+requests>=2.31             # calls the local Ollama LLM for fusion
+# also requires: ffmpeg on PATH (audio extraction) + a running Ollama with the fuse model
