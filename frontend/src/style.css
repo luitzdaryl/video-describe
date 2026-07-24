@@ -1,0 +1,58 @@
+:root {
+  /* Palette: warm graphite "editing bay", not the default cream/terracotta
+     or near-black/acid-green look -- amber for the active/record state,
+     teal for in-progress/data state, both distinct from either default. */
+  --color-bg: #1b1815;
+  --color-surface: #24211d;
+  --color-surface-raised: #2c2822;
+  --color-border: #3a352c;
+  --color-text: #ede8de;
+  --color-text-muted: #a69c8c;
+  --color-amber: #f2a73b;
+  --color-amber-dim: #8a622b;
+  --color-teal: #3fb5ab;
+  --color-teal-dim: #285f5a;
+  --color-danger: #e08670;
+
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--color-amber-dim);
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
