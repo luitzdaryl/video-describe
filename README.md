@@ -1,6 +1,6 @@
 # Video Description Bay (MLX + FastAPI + Vue3)
 
-A portfolio project: feed a video in, get a natural-language description
+Feed a video in, get a natural-language description
 out, running entirely locally on an M-series Mac -- no frames manually
 exported to disjointed `.jpg` files, no cloud API calls.
 
