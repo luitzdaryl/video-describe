@@ -6,7 +6,7 @@ The full three-stream describer:
     -> fused into one summary by a local LLM (dialogue-first).
 
 A vision-only video model can't hear speech or reliably read burned-in captions, so those two
-streams are extracted separately and fused. This mirrors the pipeline intended for PTS.
+streams are extracted separately and fused. 
 """
 import core
 import extractors
