@@ -39,7 +39,6 @@ def _available_models(ollama_url: str) -> list:
     except Exception:
         return []
 
-
 def _resolve_model(requested: str, available: list) -> str:
     if requested in available:
         return requested
@@ -51,7 +50,6 @@ def _resolve_model(requested: str, available: list) -> str:
         if not any(h in low for h in _NON_CHAT_HINTS) and "vl" not in low:
             return name
     return requested  # nothing usable; let the call fail with a clear error
-
 
 def fuse(video_desc: str, transcript: str, subtitles: str, target_words: int = 120,
          language: str = "English", ollama_url: str = "http://127.0.0.1:11434",
